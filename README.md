@@ -31,8 +31,8 @@ cheaply, by reusing the opaque order token `silvershop-suite/order-confirmation`
    `GuestToken` and its four-way resolver (constant-time token, else session / cart / member).
 3. **A minimal two-step form → confirm.** The only required field is the contact email (where the
    acknowledgement goes); the reason is optional and **never required** (ACM "only necessary data").
-4. **Immediate confirmation on-screen *and* by email** (`WithdrawalConfirmationEmail`, a self-contained flat
-   email), the durable-medium acknowledgement. The email is stamped with notification-log headers.
+4. **Immediate confirmation on-screen *and* by email** (`WithdrawalConfirmationEmail`, on core's shared
+   email shell, like the other shop emails), the durable-medium acknowledgement. The email is stamped with notification-log headers.
 5. **An append-only `WithdrawalRequest` audit record** — the `Confirmed` transition (and its `ConfirmedAt`) is
    the legally operative moment; the record is immutable thereafter, with `WithinWindow` / `DeadlineAt`
    snapshots for defensibility.
@@ -151,7 +151,7 @@ X-SilverShop-Notification-Key: withdrawal.confirmation
 composer require silvershop-suite/withdrawal
 ```
 
-Then run `dev/build?flush=all`. Requires `silvershop/core ^6` (CMS 6, PHP 8.3 / 8.4). Strongly suggested:
+Then run `dev/build?flush=all`. Requires `silvershop/core ^6.2` (CMS 6, PHP 8.3 / 8.4). Strongly suggested:
 `silvershop-suite/order-confirmation` (the guest token), `silvershop-suite/storefront` (styled templates).
 
 ## v2 roadmap

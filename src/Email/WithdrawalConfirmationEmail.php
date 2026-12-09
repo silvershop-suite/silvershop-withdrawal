@@ -16,8 +16,8 @@ use SilverStripe\Core\Injector\Injector;
  * Builds + sends the immediate withdrawal-confirmation email (the CRD "acknowledgement of receipt on a
  * durable medium", obligation #4 on-screen's other half).
  *
- * Self-contained styling (its own `<style>` block, inline-safe) — it deliberately does NOT `<% include %>`
- * the core email shell, which needs silvershop/core 6.2.0, so the module stays installable on core 6.1.
+ * The template rides core's shared email shell (OrderEmailHeader / OrderEmailFooter, core 6.2), so the email has
+ * the same header, footer and look as the other shop emails.
  *
  * It stamps two headers so an optional `silvershop-suite/notification-log` can record the send with zero coupling
  * (the log only READS headers):
