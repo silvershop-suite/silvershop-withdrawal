@@ -1,6 +1,6 @@
 {
     "name": "silvershop-suite/withdrawal",
-    "description": "EU/NL right-of-withdrawal (herroepingsknop) for SilverShop: a persistent, guest-capable withdrawal button available for the whole 14-day cooling-off window, a minimal no-account withdrawal form, an immediate on-screen + emailed confirmation, and a per-line exemption contract. Defensible-design machinery — verify the statutory copy, deadlines and exemptions with legal/DPO before launch.",
+    "description": "The right of withdrawal (herroepingsknop, Widerrufsbutton) for SilverShop: a start page where every customer can withdraw online, also a guest without a link or account, the button per order, the period counted as the EU does, a confirmation by email, and a list of all withdrawals in the CMS.",
     "type": "silverstripe-vendormodule",
     "license": "BSD-3-Clause",
     "keywords": [
@@ -37,21 +37,25 @@
         "squizlabs/php_codesniffer": "^3.0"
     },
     "suggest": {
-        "silvershop-suite/order-confirmation": "Provides the opaque GuestToken the guest online-withdrawal function reuses. Required for the guest one-click button; without it only logged-in members self-serve (guests fall back to the model-form / email route).",
-        "silvershop-suite/invoicing": "Automatic credit-note on refund — the withdrawal records/links the resulting ShopCreditMemo.",
-        "silvershop-suite/ledger": "Posts the refund credit-memo to the ledger (via invoicing).",
-        "silvershop-suite/notification-log": "Logs the withdrawal-confirmation email (durable-medium audit) from the stamped X-SilverShop-Notification-Key header.",
-        "silvershop-suite/personalisation": "Flags personalised lines as withdrawal-exempt (CRD Art. 16(c)) through the updateWithdrawable hook.",
-        "silvershop-suite/product-status": "Flags made-to-order lines as withdrawal-exempt (CRD Art. 16(c)) through the updateWithdrawable hook.",
-        "silvershop-suite/storefront": "Ships the styled button / form / confirmation templates (this module ships functional fallbacks only).",
-        "silvershop-suite/order-admin": "Surfaces the withdrawal tab / badges in the modern order screen."
+        "silvershop-suite/order-confirmation": "Gives every order a personal link, so a guest can also open the order's own withdrawal page. Without it a guest uses the start page.",
+        "silvershop-suite/store-profile": "The shop's contact address: where the email about a withdrawal goes, and what customers see for questions.",
+        "silvershop-suite/click-and-collect": "Picked up counts as received.",
+        "silvershop-suite/delivery-scheduling": "Out for delivery counts as sent.",
+        "silvershop-suite/order-admin": "Fills in the sending date.",
+        "silvershop-suite/vat-compliance": "No button on a business order (VAT number given).",
+        "silvershop-suite/personalisation": "Products with the customer's own text, such as an engraving, are excluded.",
+        "silvershop-suite/product-status": "Products made to order can be excluded (a setting, off by default).",
+        "silvershop-suite/notification-log": "Keeps a record of the emails about withdrawals."
     },
     "prefer-stable": true,
     "minimum-stability": "dev",
     "extra": {
         "branch-alias": {
-            "dev-main": "1.x-dev"
-        }
+            "dev-main": "2.x-dev"
+        },
+        "expose": [
+            "client"
+        ]
     },
     "autoload": {
         "psr-4": {

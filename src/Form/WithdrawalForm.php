@@ -6,71 +6,57 @@ namespace SilverShop\Withdrawal\Form;
 
 use SilverShop\Model\Order;
 use SilverStripe\Control\RequestHandler;
-use SilverStripe\Forms\EmailField;
+use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\HiddenField;
-use SilverStripe\Forms\DropdownField;
-use SilverStripe\Forms\TextareaField;
-use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 
 /**
- * The minimal, no-mandatory-account withdrawal form (CRD Art. 9; ACM "only necessary data, no undue
- * barriers").
+ * The form on the order's own page. The order is known, so name and email address are filled in and can be changed. Its
+ * only button confirms the withdrawal. A reason is asked, never required.
  *
- * The ONLY required field is the contact email (where the durable-medium acknowledgement goes, prefilled
- * from the order). The reason is a plain optional dropdown + free text and MUST NEVER be required. The order
- * identity + token travel as hidden fields; the controller re-resolves and re-authorises them on submit.
+ * The order and its token travel along as hidden fields; the controller checks them again.
  */
-class WithdrawalForm extends Form
+class WithdrawalForm extends WithdrawalBaseForm
 {
     public function __construct(RequestHandler $controller, string $name = 'WithdrawalForm', ?Order $order = null)
     {
         $fields = FieldList::create(
             HiddenField::create('OrderID'),
             HiddenField::create('Token'),
-            EmailField::create('ContactEmail', _t(self::class . '.ContactEmail', 'Your email address'))
-                ->setDescription(_t(
-                    self::class . '.ContactEmailDesc',
-                    'We send your withdrawal confirmation here.'
-                )),
-            DropdownField::create(
-                'ReasonCode',
-                _t(self::class . '.ReasonCode', 'Reason (optional)'),
-                $this->reasonOptions()
-            )->setEmptyString(_t(self::class . '.ReasonEmpty', '— Prefer not to say —')),
-            TextareaField::create('Reason', _t(self::class . '.Reason', 'Anything to add? (optional)'))
-                ->setRows(3)
+            $this->nameField(),
+            $this->emailField(_t(self::class . '.ContactEmailDesc', 'The confirmation goes to this address.')),
+            DropdownField::create('ReasonCode', _t(self::class . '.ReasonCode', 'Reason (not required)'))
+                ->setSource($this->reasonOptions())
+                ->setEmptyString(_t(self::class . '.ReasonEmpty', 'Prefer not to say')),
+            $this->reasonField()->setTitle(_t(self::class . '.ReasonMore', 'Anything to add? (not required)'))
         );
 
-        $actions = FieldList::create(
-            FormAction::create('doWithdrawal', _t(self::class . '.Confirm', 'Confirm withdrawal'))
+        parent::__construct(
+            $controller,
+            $name,
+            $fields,
+            FormAction::create('doWithdrawal', _t(self::class . '.Confirm', 'Confirm withdrawal')),
+            ['Name', 'ContactEmail'],
+            $order instanceof Order ? $order->WithdrawalLink() : $controller->Link()
         );
-
-        // ONLY the email is required — never the reason.
-        $validator = RequiredFieldsValidator::create(['ContactEmail']);
-
-        parent::__construct($controller, $name, $fields, $actions, $validator);
-
-        // Pin a stable HTML id (the default would be WithdrawalForm_WithdrawalForm).
-        $this->setHTMLID('WithdrawalForm');
 
         if ($order instanceof Order) {
-            $this->loadDataFrom([
+            $this->prefill([
                 'OrderID' => (int) $order->ID,
                 'Token' => $order->hasField('GuestToken') ? (string) $order->getField('GuestToken') : '',
+                'Name' => $order->getName(),
                 'ContactEmail' => $order->getLatestEmail(),
             ]);
         }
     }
 
     /**
-     * Optional reason codes. Purely informational — the field is never required and defaults to blank.
+     * The reasons to choose from. Only for information.
      *
      * @return array<string, string>
      */
-    protected function reasonOptions(): array
+    public static function reason_options(): array
     {
         return [
             'changed-mind' => _t(self::class . '.ReasonChangedMind', 'Changed my mind'),
@@ -79,5 +65,13 @@ class WithdrawalForm extends Form
             'found-better' => _t(self::class . '.ReasonFoundBetter', 'Found a better option'),
             'other' => _t(self::class . '.ReasonOther', 'Other'),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function reasonOptions(): array
+    {
+        return self::reason_options();
     }
 }

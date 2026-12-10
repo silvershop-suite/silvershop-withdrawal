@@ -1,0 +1,130 @@
+/*
+ * The withdrawal pages (silvershop-suite/withdrawal). Only what a site doesn't have by itself: the width, the list of
+ * details, and fields and buttons that are big enough. Colours, fonts and buttons are the site's own.
+ *
+ * - `:where()` gives way to any rule of the site. Only what must not get lost has a class of its own.
+ * - Sizes follow the site's text size; --silvershop-unit, --silvershop-line, --silvershop-bad-text and
+ *   --silvershop-page-gutter can be set by the site.
+ * - Turn off with WithdrawalController.include_css: false. Then hide .silvershop-withdrawal__extra yourself.
+ */
+
+@property --silvershop-unit {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 16px;
+}
+
+:where(.silvershop-withdrawal) {
+  --silvershop-unit: 1em;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--silvershop-page-gutter, var(--silvershop-unit)), calc(var(--silvershop-unit) * 40));
+  margin-inline: auto;
+  padding-block: calc(var(--silvershop-unit) * 2) calc(var(--silvershop-unit) * 4);
+  overflow-wrap: anywhere;
+}
+
+:where(.silvershop-withdrawal *) {
+  box-sizing: border-box;
+}
+
+/* Form */
+:where(.silvershop-withdrawal__form) {
+  margin-block: calc(var(--silvershop-unit) * 1.5);
+}
+
+:where(.silvershop-withdrawal__field) {
+  margin-block-end: calc(var(--silvershop-unit) * 1.25);
+}
+
+:where(.silvershop-withdrawal__field label) {
+  display: block;
+  float: none;
+  width: auto;
+  margin-block-end: calc(var(--silvershop-unit) * 0.25);
+  font-weight: 600;
+}
+
+:where(.silvershop-withdrawal__field) :where(input, select, textarea) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: calc(var(--silvershop-unit) * 2.75);
+  padding: calc(var(--silvershop-unit) * 0.5) calc(var(--silvershop-unit) * 0.75);
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--silvershop-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.silvershop-withdrawal__field p) {
+  margin: calc(var(--silvershop-unit) * 0.25) 0 0;
+}
+
+:where(.silvershop-withdrawal__form .btn-toolbar > *) {
+  min-height: calc(var(--silvershop-unit) * 2.75);
+  padding-inline: calc(var(--silvershop-unit) * 1.5);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* An error is a text with a line beside it, so colour isn't the only sign. */
+:where(.silvershop-withdrawal__field--error) {
+  padding-inline-start: calc(var(--silvershop-unit) * 0.75);
+  border-inline-start: 3px solid var(--silvershop-bad-text, color-mix(in srgb, #b3261e 80%, currentColor));
+}
+
+:where(.silvershop-withdrawal__error) {
+  color: var(--silvershop-bad-text, color-mix(in srgb, #b3261e 80%, currentColor));
+  font-weight: 600;
+}
+
+:where(.silvershop-withdrawal__message) {
+  margin-block: 0 var(--silvershop-unit);
+  padding: calc(var(--silvershop-unit) * 0.75) var(--silvershop-unit);
+  border: 1px solid currentColor;
+}
+
+/* The spam field: out of sight, also for a screen reader (aria-hidden) and the keyboard (tabindex). */
+.silvershop-withdrawal__extra {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* What was filled in or received */
+:where(.silvershop-withdrawal__details) {
+  margin-block: var(--silvershop-unit);
+  border-block-start: 1px solid var(--silvershop-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+
+.silvershop-withdrawal__details dt {
+  margin: 0;
+  padding: calc(var(--silvershop-unit) * 0.5) 0 0;
+  font-weight: 600;
+}
+
+.silvershop-withdrawal__details dd {
+  margin: 0;
+  padding: 0 0 calc(var(--silvershop-unit) * 0.5);
+  border-block-end: 1px solid var(--silvershop-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+
+:where(.silvershop-withdrawal__text) {
+  white-space: pre-line;
+}
+
+:where(.silvershop-withdrawal__items) {
+  margin-block: var(--silvershop-unit);
+  padding-inline-start: calc(var(--silvershop-unit) * 1.25);
+}
+
+@media print {
+  .silvershop-withdrawal__form {
+    display: none;
+  }
+}

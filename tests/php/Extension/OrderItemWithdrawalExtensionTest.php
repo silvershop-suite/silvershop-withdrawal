@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace SilverShop\Withdrawal\Tests\Extension;
 
 use SilverShop\Model\OrderItem;
+use SilverShop\Model\Variation\OrderItem as VariationOrderItem;
+use SilverShop\Model\Variation\Variation;
 use SilverShop\Page\Product;
 use SilverStripe\Dev\SapphireTest;
 
@@ -58,5 +60,36 @@ class OrderItemWithdrawalExtensionTest extends SapphireTest
 
         $this->assertFalse($withdrawable);
         $this->assertNotSame('', $reason, 'An exempt buyable with no reason gets the generic fallback');
+    }
+
+    public function testTickOnTheProductCountsForItsVariations(): void
+    {
+        $product = Product::create();
+        $product->Title = 'Cake';
+        $product->setField('WithdrawalExempt', 1);
+        $product->setField('WithdrawalExemptReason', 'Goes off quickly');
+        $product->write();
+        $product->publishSingle();
+
+        $variation = Variation::create();
+        $variation->ProductID = $product->ID;
+        $variation->write();
+
+        $item = VariationOrderItem::create();
+        $item->ProductVariationID = $variation->ID;
+        $item->ProductID = $product->ID;
+        $item->write();
+
+        $this->assertSame([false, 'Goes off quickly'], $item->deriveWithdrawable());
+    }
+
+    public function testCmsFieldsExistOnce(): void
+    {
+        foreach ([Product::create(['BasePrice' => 10]), Variation::create(['Price' => 10])] as $buyable) {
+            $buyable->write();
+            $names = array_keys($buyable->getCMSFields()->dataFields());
+            $this->assertContains('WithdrawalExempt', $names);
+            $this->assertContains('WithdrawalExemptReason', $names);
+        }
     }
 }

@@ -11,13 +11,11 @@ use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DataObject;
 
 /**
- * A manual, module-independent "withdrawal exempt" flag on a buyable ({@link \SilverShop\Page\Product} and
- * {@link \SilverShop\Model\Variation\Variation}).
+ * A tick "no right of withdrawal" and the reason, on a product ({@link \SilverShop\Page\Product}) and a variation
+ * ({@link \SilverShop\Model\Variation\Variation}), for what the law excludes (Consumer Rights Directive, Article 16).
  *
- * A shop can mark made-to-order / personalised / hygiene-sealed products exempt (CRD Art. 16) WITHOUT the
- * planned personalisation / product-status modules — those automate the same outcome through the
- * {@link OrderItemWithdrawalExtension} `updateWithdrawable` hook when installed. The flag is read at
- * placement and frozen onto the order line, so later product edits never change a placed order's rights.
+ * It is read when an order is placed and kept on the line ({@link OrderItemWithdrawalExtension}), so a later change of
+ * the product never changes the rights of somebody who already ordered.
  *
  * @property bool    $WithdrawalExempt
  * @property ?string $WithdrawalExemptReason
@@ -34,16 +32,16 @@ class BuyableWithdrawalExtension extends Extension
     {
         $exempt = CheckboxField::create(
             'WithdrawalExempt',
-            _t(self::class . '.WithdrawalExempt', 'Exempt from the right of withdrawal')
+            _t(self::class . '.WithdrawalExempt', 'No right of withdrawal')
         )->setDescription(_t(
             self::class . '.WithdrawalExemptDesc',
-            'Tick for made-to-order / personalised / sealed-hygiene goods (CRD Art. 16). Frozen onto the '
-            . 'order line at purchase. Verify which exemptions apply with legal/DPO.'
+            'Only for what the law excludes, such as goods made to the customer\'s own wishes or goods that go off '
+            . 'quickly. Counts for new orders, and for all variations of a product. Not sure? Ask a lawyer.'
         ));
 
         $reason = TextField::create(
             'WithdrawalExemptReason',
-            _t(self::class . '.WithdrawalExemptReason', 'Exemption reason (shown to the customer)')
+            _t(self::class . '.WithdrawalExemptReason', 'Why not (the customer sees this)')
         );
 
         // Products are Pages (tabbed CMS); variations use a flat field list.

@@ -1,13 +1,18 @@
-<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Heading "Your withdrawal is confirmed" %>
+<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Heading "We have received your withdrawal" %>
 
-<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Intro "We have recorded your withdrawal from the purchase below. Keep this email as your confirmation." %>
+<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Intro "This is what you told us. Keep this email as your proof." %>
 
-<% if $Order %><%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Order "Order" %> $Order.Reference
-<% end_if %><%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Reference "Withdrawal reference" %>: $WithdrawalRequest.Token
-<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.ConfirmedAt "Confirmed at" %>: $WithdrawalRequest.ConfirmedAt.Nice
+<%t SilverShop\Withdrawal\WithdrawalPage.ConfirmIntro "I withdraw from this purchase:" %>
+<%t SilverShop\Withdrawal\Form\WithdrawalStartForm.OrderNumber "Order number" %>: $Statement.OrderNumber
+<%t SilverShop\Withdrawal\Form\WithdrawalBaseForm.Name "Name" %>: $Statement.Name
+<% if $Statement.Reason %><%t SilverShop\Withdrawal\WithdrawalPage.Reason "Reason" %>: $Statement.Reason
+<% end_if %><%t SilverShop\Withdrawal\WithdrawalPage.ConfirmedAt "Received on" %>: $WithdrawalRequest.ReceivedAt.Nice
+<%t SilverShop\Withdrawal\WithdrawalPage.Reference "Reference" %>: $WithdrawalRequest.Reference
 <% if $WithdrawableItems %>
-<% loop $WithdrawableItems %>- $TableTitle ($Quantity)
+<% loop $WithdrawableItems %>- $Quantity x $TableTitle
 <% end_loop %><% end_if %>
-<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.RefundNote "Any refund due is returned within 14 days. The exact timing and any return conditions follow the shop policy." %>
+<% if not $Order %><%t SilverShop\Withdrawal\WithdrawalPage.StartNext "The shop checks the details and contacts you." %> <%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.NotYou "Didn't send this yourself? Then let the shop know." %>
 
-<%t SilverShop\Withdrawal\Email\WithdrawalConfirmationEmail.Fineprint "This confirms your statutory right of withdrawal. The precise terms are set by the shop and applicable law." %>
+<% end_if %><%t SilverShop\Withdrawal\WithdrawalPage.RefundNote "With a valid withdrawal the shop pays back within 14 days. It may wait until the products are back, or until you show that you have sent them." %>
+
+$SiteConfig.Title

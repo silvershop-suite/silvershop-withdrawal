@@ -1,0 +1,11 @@
+---
+Name: silvershop-withdrawal-cms-menu
+After:
+  - '#silvershop-cms-menu'
+Only:
+  moduleexists: 'silvershop-suite/cms-menu'
+---
+# An icon for the Withdrawals section in the grouped CMS menu.
+SilverShop\CmsMenu\CmsMenu:
+  menu_icons:
+    'SilverShop\Withdrawal\Admin\WithdrawalAdmin': 'ss-icon-rotate-ccw'

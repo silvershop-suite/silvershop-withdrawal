@@ -3,18 +3,19 @@ Name: silvershop-withdrawal
 After:
   - '#silvershop'
 ---
-# The 14-day cooling-off window, the DeliveredAt signal, the WithdrawalLink and the per-order
-# withdrawable/exemption accessors.
+# The right of withdrawal per order: until when, for which lines, and why not.
 SilverShop\Model\Order:
   extensions:
     - SilverShop\Withdrawal\Extension\OrderWithdrawalExtension
 
-# The frozen per-line exemption snapshot + the IsWithdrawable() contract and updateWithdrawable hook.
+# Which lines are excluded, kept on the line when the order is placed. The second one excludes engraved products
+# (silvershop-suite/personalisation) and, if the shop wants that, made to order (silvershop-suite/product-status).
 SilverShop\Model\OrderItem:
   extensions:
     - SilverShop\Withdrawal\Extension\OrderItemWithdrawalExtension
+    - SilverShop\Withdrawal\Extension\OrderItemExemptionExtension
 
-# The manual, module-independent "withdrawal exempt" flag on the buyables.
+# The tick "no withdrawal" on a product or variation.
 SilverShop\Page\Product:
   extensions:
     - SilverShop\Withdrawal\Extension\BuyableWithdrawalExtension
@@ -23,33 +24,96 @@ SilverShop\Model\Variation\Variation:
   extensions:
     - SilverShop\Withdrawal\Extension\BuyableWithdrawalExtension
 
-# The guest-capable withdrawal surface: withdraw/{ID}?t={GuestToken} (reuses order-confirmation's token).
-# A prefix rule — the controller's own $url_handlers parse the {ID} / WithdrawalForm segments.
+# withdraw: the start page for everybody. withdraw/{ID}?t={GuestToken}: the page of one order.
 SilverStripe\Control\Director:
   rules:
     'withdraw': 'SilverShop\Withdrawal\Control\WithdrawalController'
 
-# --------------------------------------------------------------------------------------------------
-# Cooling-off defaults. ALL of these are "verify with legal/DPO" — the conservative defaults keep the
-# button OPEN longer rather than closing it early (closing early is the compliance risk: a fine + the
-# cooling-off period auto-extends by up to ~12 months).
-# --------------------------------------------------------------------------------------------------
+# The settings below are the defaults. They aren't legal advice: let a lawyer check them for your shop.
 SilverShop\Withdrawal\Extension\OrderWithdrawalExtension:
-  # CRD Art. 9 — the statutory cooling-off period. (verify)
+  # The legal period. A shop may give more.
   cooling_off_days: 14
-  # Optional extra grace added to the goods deadline. Default 0.
+  # Extra days on top, only when the date of receipt is known.
   grace_days: 0
-  # When goods are Dispatched but DeliveredAt is unknown, this is the ASSUMED transit used only to
-  # derive a soft/admin-reminder deadline (never to hard-close unless auto_close_without_delivery).
+  # Date of receipt unknown: the button closes this many days + cooling_off_days after sending (14 + 14 = 28).
   assumed_transit_days: 14
-  # Conservative default: keep the button OPEN while delivery is unknown. Flip to true only after a
-  # legal risk-appetite decision (then goods auto-close at Dispatched + assumed_transit_days + cooling_off_days).
-  auto_close_without_delivery: false
-  # 'goods' => deadline anchored on DeliveredAt (physical possession, CRD Art. 9(2)(b));
-  # 'placed' => deadline anchored on Placed (services / digital content, CRD Art. 9(2)(a)/(c)).
-  # A digital/service shop can set this to 'placed', or veto per order via the updateWithdrawalBasis hook.
+  # false = the button never closes without a date of receipt (as in version 1).
+  auto_close_without_delivery: true
+  # 'goods' = the period starts at receipt; 'placed' = at the order (services, downloads).
   default_basis: 'goods'
-  # v1 keeps refund AND order status MANUAL (the admin handles them). When a shop opts in, a confirmed
-  # whole-order withdrawal flips the core Order status to MemberCancelled (the honest existing enum value;
-  # a dedicated 'Withdrawn' status would need a core enum change — see README "Order status").
+  # true = also set the order to MemberCancelled when the customer withdraws on the order's own page.
   cancel_order_on_withdrawal: false
+
+# Days are counted as in Regulation (EEC, Euratom) No 1182/71: not the day itself, the last day in full, and a last day
+# on a weekend or holiday moves to the next working day.
+SilverShop\Withdrawal\Period\WithdrawalPeriod:
+  # Where the shop's days begin and end, e.g. 'Europe/Amsterdam'. Empty = PHP's time zone.
+  timezone: ''
+  # Holidays of the Netherlands, Belgium, Luxembourg, Germany, Austria, France, Italy and Spain together, for every shop:
+  # a day too long does no harm, a day too short does. Based on the list that the EU publishes for this regulation
+  # (2026: C/2025/6771). Add your own country or region, or set a day to false.
+  fixed_holidays:
+    '01-01': true
+    '01-06': true # AT, ES, IT, part of DE
+    '03-08': true # part of DE
+    '04-25': true # IT
+    '04-27': true # NL
+    '05-01': true
+    '05-05': true # NL
+    '05-08': true # FR
+    '05-09': true # LU
+    '06-02': true # IT
+    '06-23': true # LU
+    '07-14': true # FR
+    '07-21': true # BE
+    '08-15': true
+    '09-20': true # part of DE
+    '10-03': true # DE
+    '10-04': true # IT, since 2026
+    '10-12': true # ES
+    '10-26': true # AT
+    '10-31': true # part of DE
+    '11-01': true
+    '11-02': true # BE
+    '11-11': true # BE, FR
+    '12-06': true # ES
+    '12-08': true # AT, ES, IT
+    '12-25': true
+    '12-26': true
+  # Days after Easter Sunday.
+  easter_holidays:
+    maundy_thursday: -3
+    good_friday: -2
+    easter_sunday: 0
+    easter_monday: 1
+    ascension_day: 39
+    whit_sunday: 49
+    whit_monday: 50
+    corpus_christi: 60
+  # One year only: '2027-05-03': true
+  single_holidays: {}
+
+SilverShop\Withdrawal\Extension\OrderItemExemptionExtension:
+  # The customer typed a text of their own (an engraved name).
+  personalised_text: true
+  # The customer only chose from the shop's options. Not excluded by law just for that, so ask a lawyer first.
+  personalised_choice: false
+  # "Made to order": the same. Only goods made to the customer's own specifications are excluded.
+  made_to_order: false
+
+# Against abuse of the start page. 0 = no limit. Above the first three a withdrawal is still kept, without that email.
+SilverShop\Withdrawal\Service\WithdrawalLimits:
+  visitor_emails: 10      # confirmations per visitor per hour
+  recipient_emails: 5     # confirmations per email address per day
+  shop_emails: 30         # emails to the shop per hour
+  visitor_statements: 50  # per visitor per hour; above this the page refuses
+
+SilverShop\Withdrawal\Email\WithdrawalShopEmail:
+  enabled: true
+  # Empty = the contact address of silvershop-suite/store-profile, and without that Email.admin_email.
+  to_email: ''
+  # The language of the email to the shop, e.g. 'nl_NL'. Empty = the language the customer used.
+  locale: ''
+
+SilverShop\Withdrawal\Control\WithdrawalController:
+  include_css: true
